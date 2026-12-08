@@ -18,4 +18,8 @@ For an artist preview, select body materials from an original version 9 fighter 
 py -3 FighterLighting\MakeSkin.py "C:\Art\original\FitRobot06.pac" "C:\Art\preview\FitRobot06.pac" --release "C:\Games\REX Release 0½ Hotfix 1 - Wii" --materials "^(bodyA|bodyB1)$" --strength 4.5 --normals "NormalMaps\ROB\06"
 ```
 
-Selected materials must share a scene light set and have UV0, a spare texture slot, a free second color channel, four free TEV stages, and three free swap tables. `--strength` sets the slopes generated for diffuse textures without supplied artwork. An authored rig can also use `--flame FireN 26` to light its own surface from an animated bone, with the radius in model units. This takes two additional TEV stages and a free constant color. The global **Charizard Tail Light** switch controls the flame.
+Selected materials must share a scene light set and have UV0, a spare texture slot, a free second color channel, four free TEV stages, and three free swap tables. `--strength` sets the slopes generated for diffuse textures without supplied artwork.
+
+For vanilla `FitPokeLizardon00.pac`, use `--materials "^BodyM1$" --flame FireN 26` to light Charizard’s body from the animated tail bone. The radius is in model units. This takes two additional TEV stages and a free constant color. The global **Charizard Tail Light** switch controls the flame.
+
+For a one-costume test on a built SD card, copy the preview PAC to `rex_\pf\rxlight\<fighter>\<original filename>` and turn on **Fighter Self-Shadows** or **Fighter Normal Maps** before starting a match.

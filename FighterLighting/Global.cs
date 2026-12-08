@@ -12,6 +12,7 @@ using BrawlLib.Wii.Graphics;
 using BrawlLib.Wii.Textures;
 using BrawlLib.Wii.Compression;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 
 partial class Model
@@ -177,17 +178,56 @@ partial class Model
         }
     }
 
+    // The stock Peach 44 yellow-eye strips use 0xFF for twelve normal indices.
+    // Both meshes have 61 normals. Other corners at the identical positions
+    // give the original normal indices: positions 0,1,2,3 use 2,1,0,3.
+    const int Peach44Size = 938560;
+    static bool RepairStockNormals(byte[] arc)
+    {
+        if (arc.Length != Peach44Size) return false;
+        using (var sha = SHA256.Create())
+        {
+            var hash = BitConverter.ToString(sha.ComputeHash(arc)).Replace("-", "");
+            if (hash != "01AC4DA124E7F95FE78A2A11912D6F4A2FA632E32A4C3EF44F45E566DBAB0877") return false;
+        }
+        byte[] normalByPosition = { 2, 1, 0, 3 };
+        // Offsets are relative to the model BRRES at ARC + 0x60. Each corner
+        // contains seven byte indices, beginning with position and normal.
+        foreach (var strip in new[] { new[] {0x30172, 4}, new[] {0x304A9, 2},
+                                      new[] {0x306E4, 4}, new[] {0x30ACA, 2} })
+            for (int j = 0; j < strip[1]; j++)
+            {
+                int index = 0x60 + strip[0] + 7*j;
+                arc[index] = normalByPosition[arc[index-1]];
+            }
+        return true;
+    }
+
+    static void UnpackCostume(string source, string output, bool repairedOnly)
+    {
+        using (var arc = NodeFactory.FromFile(null, source))
+        {
+            var data = arc.WorkingUncompressed;
+            if (repairedOnly && data.Length != Peach44Size) return;
+            var bytes = new byte[data.Length];
+            Marshal.Copy(data.Address, bytes, 0, data.Length);
+            bool repaired = RepairStockNormals(bytes);
+            if (repairedOnly && !repaired) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            File.WriteAllBytes(output, bytes);
+        }
+    }
+
     static unsafe void GlobalCommand(string[] args)
     {
+        if (args[0]=="global-repair-preview") {
+            UnpackCostume(args[1], args[2], true);
+            return;
+        }
         if (args[0]=="global-unpack") {
             Parallel.ForEach(File.ReadAllLines(args[1]),new ParallelOptions {MaxDegreeOfParallelism=8},line=>{
                 var p=line.Split('\t');
-                using(var a=NodeFactory.FromFile(null,p[0])) {
-                    var d=a.WorkingUncompressed; var bytes=new byte[d.Length];
-                    Marshal.Copy(d.Address,bytes,0,d.Length);
-                    Directory.CreateDirectory(Path.GetDirectoryName(p[1]));
-                    File.WriteAllBytes(p[1],bytes);
-                }
+                UnpackCostume(p[0],p[1],false);
             });
             return;
         }

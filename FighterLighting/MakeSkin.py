@@ -34,6 +34,10 @@ def make_skin(source, output, release, materials, strength, normals, compact, fl
     with TemporaryDirectory(dir=output.parent) as folder:
         work = Path(folder)
         helper = compile_model(work, release)
+        repaired = work / "repaired" / source.name
+        subprocess.run([helper, "global-repair-preview", source, repaired], check=True)
+        if repaired.is_file():
+            source = repaired
         extract = [helper, "extract", source, work, materials]
         if flame:
             extract.append(flame[0])
