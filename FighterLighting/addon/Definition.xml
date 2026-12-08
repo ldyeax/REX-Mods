@@ -1,0 +1,13 @@
+<addon name="Fighter Lighting" shortName="RXLIGHT">
+  <codeMenuPage shortName="_MAIN">
+    <codeMenuToggle name="Fighter Self-Shadows" shortName="SHADOWS">
+      <defaultValue value="false" />
+    </codeMenuToggle>
+    <codeMenuToggle name="Fighter Normal Maps" shortName="NORMALS">
+      <defaultValue value="false" />
+    </codeMenuToggle>
+    <codeMenuToggle name="Charizard Tail Light" shortName="TAIL">
+      <defaultValue value="false" />
+    </codeMenuToggle>
+  </codeMenuPage>
+</addon>
